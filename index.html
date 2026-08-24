@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G.ONE AI Study &amp; Video Generation Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top App Header & Stepper Nav -->
+    <header class="app-header">
+      <div class="logo-group">
+        <div class="core-icon"></div>
+        <div>
+          <h1 class="app-title">G.ONE <span>AI STUDY STUDIO</span></h1>
+          <p class="app-subtitle">Interactive Animated Superhero Teaching &amp; Video Generation Engine</p>
+        </div>
+      </div>
+
+      <!-- Navigation Stepper Breadcrumbs -->
+      <nav class="stepper-nav" id="stepperNav">
+        <div class="step-item active" id="step1Nav" onclick="window.appController.showStep(1)">
+          <span class="step-num">1</span>
+          <span class="step-text">Institution Search</span>
+        </div>
+        <span class="step-arrow">➔</span>
+        <div class="step-item" id="step2Nav" onclick="window.appController.showStep(2)">
+          <span class="step-num">2</span>
+          <span class="step-text">Select Subject</span>
+        </div>
+        <span class="step-arrow">➔</span>
+        <div class="step-item" id="step3Nav" onclick="window.appController.showStep(3)">
+          <span class="step-num">3</span>
+          <span class="step-text">Class / Dept</span>
+        </div>
+        <span class="step-arrow">➔</span>
+        <div class="step-item" id="step4Nav" onclick="window.appController.showStep(4)">
+          <span class="step-num">4</span>
+          <span class="step-text">Video Studio</span>
+        </div>
+      </nav>
+
+      <div class="header-badges">
+        <span class="badge live" id="institutionBadge"><span class="dot"></span> STANDBY READY</span>
+        <button id="soundToggleBtn" class="icon-btn" title="Toggle SFX Sound">
+          <span class="icon">🔊</span> SFX: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- STEP 1: Floating Institution Search Modal Overlay -->
+    <div class="modal-backdrop show" id="institutionSearchModal">
+      <div class="search-modal-card">
+        <div class="modal-header-icon">🏫 / 🎓</div>
+        <h2>Find Your School or College</h2>
+        <p class="modal-sub">Type your institution name. G.ONE will automatically detect whether it is a School or College!</p>
+        
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="institutionSearchInput" placeholder="Type school or college name (e.g. St. Xavier's, DPS, MIT, IIT)..." autocomplete="off">
+          <span class="type-indicator" id="typeIndicatorBadge">Type Name</span>
+        </div>
+
+        <!-- Autocomplete Dropdown Options -->
+        <div class="autocomplete-dropdown" id="autocompleteDropdown">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="quick-preset-chips">
+          <span class="chip-label">Quick Select:</span>
+          <button class="preset-chip" onclick="window.appController.selectInstitution('sch_1')">🏫 St. Xavier's School</button>
+          <button class="preset-chip" onclick="window.appController.selectInstitution('sch_2')">🏫 Delhi Public School</button>
+          <button class="preset-chip" onclick="window.appController.selectInstitution('col_1')">🎓 MIT Institute of Tech</button>
+          <button class="preset-chip" onclick="window.appController.selectInstitution('col_2')">🎓 IIT Madras</button>
+        </div>
+
+        <button class="modal-continue-btn" id="confirmInstitutionBtn" onclick="window.appController.confirmTypedInstitution()">
+          Continue to Select Subject ➔
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Subject Selection Screen -->
+    <section class="screen-panel" id="subjectScreen">
+      <div class="section-title-group">
+        <h2>📚 Step 2: Choose Your Subject</h2>
+        <p>Select the subject you want G.ONE to teach interactively</p>
+      </div>
+      <div class="grid-cards-wrapper" id="subjectGrid">
+        <!-- Dynamically populated from SUBJECTS_LIST -->
+      </div>
+    </section>
+
+    <!-- STEP 3: Class / Department Selection Screen -->
+    <section class="screen-panel" id="levelScreen">
+      <div class="section-title-group">
+        <h2 id="levelScreenTitle">📐 Step 3: Choose Your Class / Grade</h2>
+        <p id="levelScreenSub">Select the class grade or engineering department</p>
+      </div>
+      <div class="grid-cards-wrapper" id="levelGrid">
+        <!-- Dynamically populated based on School vs College -->
+      </div>
+    </section>
+
+    <!-- STEP 4: Interactive Video & Lesson Studio Stage -->
+    <main class="studio-main" id="studioMainScreen">
+      <!-- Stage Viewport Box -->
+      <section class="stage-section">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          
+          <!-- DOT 1: Animation Video Stage Canvas -->
+          <canvas id="stageCanvas"></canvas>
+          
+          <!-- DOT 2: Live Synchronized Study Notes Panel -->
+          <div class="live-notes-drawer" id="liveNotesDrawer">
+            <div class="notes-container" id="liveNotesContent">
+              <!-- Dynamically populated study notes -->
+            </div>
+          </div>
+
+          <!-- DUAL FLOATING VIEW CONTROL DOTS -->
+          <div class="dual-dots-bar" id="dualDotsBar">
+            <div class="dot-btn active" id="dot1Btn" title="View Animation Stage (Dot 1)" onclick="window.appController.switchView('dot1')">
+              <span class="dot-icon">🎥</span>
+              <span class="dot-label">Dot 1: Video Stage</span>
+            </div>
+            <div class="dot-btn" id="dot2Btn" title="View Live Study Notes (Dot 2)" onclick="window.appController.switchView('dot2')">
+              <span class="dot-icon">📝</span>
+              <span class="dot-label">Dot 2: Live Notes</span>
+            </div>
+          </div>
+
+          <!-- On-Canvas HUD Overlay -->
+          <div class="canvas-hud top-left">
+            <div class="state-pill" id="currentStatePill">
+              <span class="state-icon">⏸️</span>
+              <span id="stateName">IDLE (STANDBY)</span>
+            </div>
+          </div>
+
+          <div class="canvas-hud top-right">
+            <div class="hud-item">
+              <span class="hud-label">FPS</span>
+              <span class="hud-value" id="fpsDisplay">60</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">CHEST CORE</span>
+              <span class="hud-value core-status">ACTIVE 100%</span>
+            </div>
+          </div>
+
+          <!-- Interactive Voice Listener HUD Overlay -->
+          <div class="voice-hud-bar" id="voiceHudBar">
+            <button class="mic-pulse-btn" id="voiceMicBtn" title="Click to Speak Voice Command" onclick="window.teachingEngine.toggleVoiceListener()">
+              🎤
+            </button>
+            <div class="voice-transcript-pill" id="voiceTranscript">
+              Click 🎤 to speak command (e.g. "show addition example")
+            </div>
+          </div>
+
+          <!-- Helper Toast Notification -->
+          <div class="toast-notification" id="toastNotification">
+            Welcome to G.ONE AI Study Studio!
+          </div>
+        </div>
+
+        <!-- Voice & Prompt Command Input Bar below Stage -->
+        <div class="prompt-command-bar">
+          <input type="text" id="promptInput" placeholder="Ask G.ONE anything (e.g. 'Show matchstick addition', 'Explain table of 4', 'Show matrix')...">
+          <button id="sendPromptBtn" class="send-btn">🚀 Teach Me</button>
+        </div>
+      </section>
+
+      <!-- Sidebar Controls & Animations Panel -->
+      <aside class="controls-panel">
+        <div class="panel-card">
+          <h2 class="card-title">👨‍🏫 G.ONE Teacher Actions &amp; Poses</h2>
+          <div class="action-grid">
+            <button class="action-btn active" data-action="idle">
+              <span class="btn-icon">🧍</span>
+              <span class="btn-text">Teacher Standby</span>
+            </button>
+            <button class="action-btn" data-action="explain">
+              <span class="btn-icon">🗣️</span>
+              <span class="btn-text">Teach &amp; Explain</span>
+            </button>
+            <button class="action-btn" data-action="point">
+              <span class="btn-icon">👈</span>
+              <span class="btn-text">Point at Board</span>
+            </button>
+            <button class="action-btn" data-action="write">
+              <span class="btn-icon">✍️</span>
+              <span class="btn-text">Write on Board</span>
+            </button>
+            <button class="action-btn" data-action="praise">
+              <span class="btn-icon">👏</span>
+              <span class="btn-text">Praise &amp; Encourage</span>
+            </button>
+            <button class="action-btn" data-action="think">
+              <span class="btn-icon">🤔</span>
+              <span class="btn-text">Ponder Concept</span>
+            </button>
+            <button class="action-btn reaction" data-action="flex">
+              <span class="btn-icon">⚡</span>
+              <span class="btn-text">Power Lesson Flex</span>
+            </button>
+            <button class="action-btn reaction" data-action="level2">
+              <span class="btn-icon">🎯</span>
+              <span class="btn-text">Focus Stance</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="card-title">⚙️ Stage Theme &amp; Settings</h2>
+          <div class="sliders-list">
+            <div class="control-group">
+              <div class="label-row">
+                <label for="speedSlider">Speed</label>
+                <span id="speedVal">1.0x</span>
+              </div>
+              <input type="range" id="speedSlider" min="0.3" max="2.5" step="0.1" value="1.0">
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="scaleSlider">Character Scale</label>
+                <span id="scaleVal">1.0x</span>
+              </div>
+              <input type="range" id="scaleSlider" min="0.6" max="1.5" step="0.1" value="1.0">
+            </div>
+          </div>
+
+          <div class="stage-options">
+            <div class="bg-selector-group">
+              <span class="option-label">Stage Background Theme</span>
+              <div class="theme-btns">
+                <button class="theme-btn active" data-bg="lab">Sci-Fi Lab</button>
+                <button class="theme-btn" data-bg="grid">Cyber Grid</button>
+                <button class="theme-btn" data-bg="stage">Minimal</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="keyboard-guide">
+        <span class="guide-title">⌨️ Shortcuts:</span>
+        <span class="key-tag"><kbd>1</kbd>-<kbd>7</kbd> Teacher Mannerisms</span>
+        <span class="key-tag">🎤 Web Speech API Enabled</span>
+        <span class="key-tag">🚀 Ask G.ONE Any Topic</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/curriculum.js"></script>
+  <script src="js/teachingEngine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
